@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="as">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b55">
+<title>SMART TQM-ERP 360</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#123b55;--blue:#176b87;--bg:#f3f6f8;--line:#dce5ea;--text:#172b36;--muted:#647783;--white:#fff;--green:#16845b;--red:#b43b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--navy);color:#fff;font-weight:650}
+button.secondary{background:#e8eff3;color:var(--navy)}button.danger{background:#a83232}button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+label{display:block;font-size:13px;font-weight:650;color:#435965;margin:0 0 6px}.field{margin:10px 0}
+header{background:var(--navy);color:white;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.2px}.sub{font-size:12px;color:#c6d8e1}
+.shell{max-width:1240px;margin:auto;padding:18px}.panel,.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:0 2px 8px #16384a0a}
+.auth{max-width:430px;margin:7vh auto}.hidden{display:none!important}
+.layout{display:grid;grid-template-columns:225px 1fr;gap:16px}.nav{display:flex;flex-direction:column;gap:6px}.nav button{text-align:left;background:transparent;color:#244454}.nav button.active,.nav button:hover{background:#e7f0f4;color:var(--navy)}
+h1{font-size:23px;margin:0 0 5px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.stat strong{font-size:25px;display:block;color:var(--navy)}
+.tablewrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:570px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{background:#f4f8fa;color:#425c69}
+.status{padding:8px 11px;border-radius:9px;background:#eaf2f5;color:#25495a;margin:10px 0;font-size:13px}.status.error{background:#fff0f0;color:var(--red)}.status.ok{background:#eaf7f0;color:var(--green)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.small{padding:6px 9px;font-size:12px}.modal{position:fixed;inset:0;background:#0b2635a8;display:grid;place-items:center;padding:15px;z-index:5}.modalbox{background:#fff;border-radius:14px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{font-size:13px;padding:9px}.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.shell{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">SMART TQM-ERP 360</div><div class="sub">Universal Manufacturing Management</div></div>
+ <div class="row"><span id="userLabel" class="sub"></span><button id="logoutBtn" class="secondary hidden">Logout</button></div>
+</header>
+<main class="shell">
+ <section id="authView" class="panel auth">
+  <h1>Welcome</h1><p class="muted">আপোনাৰ Organization-ভিত্তিক ERP ব্যৱস্থাত Sign in কৰক।</p>
+  <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+  <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+  <div class="row"><button id="signInBtn">Sign in</button><button id="signUpBtn" class="secondary">Create account</button></div>
+  <div id="authMsg" class="status hidden"></div>
+  <p class="muted">নতুন Account খুলিলে Email confirmation লাগিব পাৰে।</p>
+ </section>
+
+ <section id="appView" class="hidden">
+  <div class="panel row between">
+   <div><div class="muted">বৰ্তমান Organization</div><strong id="orgName">Loading...</strong></div>
+   <div class="row"><select id="orgSelect" style="min-width:210px"></select><button id="refreshBtn" class="secondary">Refresh</button></div>
+  </div>
+  <div class="layout" style="margin-top:15px">
+   <aside class="panel nav">
+    <button data-page="dashboard" class="active">Dashboard</button>
+    <button data-page="workspaces">Workspaces</button>
+    <button data-page="categories">Product Categories</button>
+    <button data-page="uom">Units of Measure</button>
+    <button data-page="products">Products</button>
+    <button data-page="permissions">Role Permissions</button>
+    <button data-page="profile">My Profile</button>
+   </aside>
+   <section id="content" class="panel"><h1>Dashboard</h1></section>
+  </div>
+ </section>
+ <div id="globalMsg" class="status hidden"></div>
+</main>
+<footer>SMART TQM-ERP 360 · Secure organization-scoped access through Supabase RLS</footer>
+
+<div id="modal" class="modal hidden"><div class="modalbox"><div class="row between"><h2 id="modalTitle">Add record</h2><button id="closeModal" class="secondary small">Close</button></div><div id="modalBody"></div></div></div>
+
+<script>
+const SUPABASE_URL = "https://ltofshxcdalwydihfjhg.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_VH-UMhuA_4qoeNt6ZlkTqg_FL4kPoVk";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser=null, organizations=[], activeOrg=null, activeRole=null, currentPage="dashboard";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function message(target,text,error=false){const el=$(target);el.textContent=text;el.className="status"+(error?" error":" ok");el.classList.remove("hidden");}
+function clearMessage(target){$(target).classList.add("hidden")}
+function errText(e){return e?.message||String(e)}
+async function authAction(mode){
+ clearMessage("authMsg");const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){message("authMsg","Email আৰু Password লিখক।",true);return}
+ const result=mode==="in"?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});
+ if(result.error){message("authMsg",errText(result.error),true);return}
+ if(mode==="up"&&!result.data.session){message("authMsg","Account সৃষ্টি হৈছে। Email confirmation সম্পূৰ্ণ কৰি Sign in কৰক।");return}
+ await boot();
+}
+$("signInBtn").onclick=()=>authAction("in");$("signUpBtn").onclick=()=>authAction("up");
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();currentUser=null;showAuth()};
+function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("userLabel").textContent=""}
+async function boot(){
+ const {data,error}=await sb.auth.getUser();if(error||!data.user){showAuth();return}
+ currentUser=data.user;$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("userLabel").textContent=currentUser.email||"Signed in";
+ await loadOrganizations();
+}
+async function loadOrganizations(){
+ const m=await sb.from("org_members").select("org_id,role").eq("user_id",currentUser.id);
+ if(m.error){message("globalMsg","Organization membership load failed: "+errText(m.error),true);return}
+ const ids=[...new Set((m.data||[]).map(x=>x.org_id))];
+ if(!ids.length){organizations=[];activeOrg=null;$("orgSelect").innerHTML="";$("orgName").textContent="No organization membership";$("content").innerHTML="<h1>Organization নাই</h1><p class='muted'>আপোনাৰ Account-ক কোনো Organization-ত যোগ কৰা হোৱা নাই। Owner/Admin-এ আপোনাক সদস্য হিচাপে যোগ কৰিব লাগিব।</p>";return}
+ const o=await sb.from("organizations").select("id,name,created_at").in("id",ids);
+ if(o.error){message("globalMsg","Organization load failed: "+errText(o.error),true);return}
+ organizations=o.data||[];
+ const roleMap=new Map((m.data||[]).map(x=>[x.org_id,x.role]));
+ organizations.forEach(x=>x.role=roleMap.get(x.id));
+ $("orgSelect").innerHTML=organizations.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+ const previous=activeOrg?.id;activeOrg=organizations.find(x=>x.id===previous)||organizations[0];$("orgSelect").value=activeOrg.id;activeRole=activeOrg.role;
+ $("orgName").textContent=activeOrg.name+" · "+activeRole;
+ await renderPage();
+}
+$("orgSelect").onchange=async()=>{activeOrg=organizations.find(x=>x.id===$("orgSelect").value);activeRole=activeOrg?.role;$("orgName").textContent=activeOrg.name+" · "+activeRole;await renderPage()};
+$("refreshBtn").onclick=()=>loadOrganizations();
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");currentPage=b.dataset.page;renderPage()});
+async function renderPage(){if(!activeOrg)return;clearMessage("globalMsg");const c=$("content");c.innerHTML="<p>Loading...</p>";
+ try{
+  if(currentPage==="dashboard")return await pageDashboard();
+  if(currentPage==="workspaces")return await pageWorkspaces();
+  if(currentPage==="categories")return await pageCategories();
+  if(currentPage==="uom")return await pageUom();
+  if(currentPage==="products")return await pageProducts();
+  if(currentPage==="permissions")return await pagePermissions();
+  if(currentPage==="profile")return await pageProfile();
+ }catch(e){c.innerHTML=`<h2>তথ্য লোড হোৱা নাই</h2><div class="status error">${esc(errText(e))}</div>`}
+}
+async function pageDashboard(){
+ const [w,c,p,u]=await Promise.all([
+ sb.from("workspaces").select("id",{count:"exact",head:true}).eq("org_id",activeOrg.id),
+ sb.from("product_categories").select("id",{count:"exact",head:true}).eq("org_id",activeOrg.id),
+ sb.from("products").select("id",{count:"exact",head:true}).eq("org_id",activeOrg.id),
+ sb.from("units_of_measure").select("id",{count:"exact",head:true}).eq("org_id",activeOrg.id)]);
+ $("content").innerHTML=`<h1>Dashboard</h1><p class="muted">Organization: ${esc(activeOrg.name)} · Role: ${esc(activeRole)}</p>
+ <div class="stats"><div class="card stat"><span class="muted">Workspaces</span><strong>${w.count??"—"}</strong></div><div class="card stat"><span class="muted">Categories</span><strong>${c.count??"—"}</strong></div><div class="card stat"><span class="muted">Products</span><strong>${p.count??"—"}</strong></div><div class="card stat"><span class="muted">Units of Measure</span><strong>${u.count??"—"}</strong></div></div>
+ <h2>ERP Module Status</h2><p class="muted">বৰ্তমান Database-ত থকা Master Data আৰু Workspace-সমূহ সক্ৰিয়। Production Orders, BOM, Inventory Transactions, Quality, Maintenance, HR আৰু Finance-ৰ Database Schema এতিয়াও যোগ কৰা হোৱা নাই; সেয়েহে এইবোৰ পৰৱৰ্তী পৰ্যায়ত নিৰ্মাণ কৰা হ’ব।</p>`;
+}
+async function pageWorkspaces(){
+ const r=await sb.from("workspaces").select("id,name,created_by,created_at").eq("org_id",activeOrg.id).order("created_at",{ascending:false});
+ if(r.error)throw r.error;
+ $("content").innerHTML=`<div class="row between"><div><h1>Workspaces</h1><p class="muted">Organization-ৰ কামৰ ক্ষেত্ৰসমূহ</p></div><button id="addBtn">+ Add Workspace</button></div>${table(["Name","Created"],r.data.map(x=>[esc(x.name),esc(new Date(x.created_at).toLocaleDateString())]))}`;
+ $("addBtn").onclick=()=>openForm("New Workspace",[{name:"name",label:"Workspace name",required:true}],async v=>{const q=await sb.from("workspaces").insert({org_id:activeOrg.id,name:v.name,created_by:currentUser.id});if(q.error)throw q.error;await renderPage()});
+}
+async function pageCategories(){
+ const r=await sb.from("product_categories").select("id,code,name,description,is_active").eq("org_id",activeOrg.id).order("name");
+ if(r.error)throw r.error;
+ $("content").innerHTML=`<div class="row between"><div><h1>Product Categories</h1><p class="muted">Raw materials, components, finished goods আদি শ্ৰেণী</p></div><button id="addBtn">+ Add Category</button></div>${table(["Code","Name","Description","Status","Action"],r.data.map(x=>[esc(x.code),esc(x.name),esc(x.description||""),x.is_active?"Active":"Inactive",`<button class="small secondary" data-edit="${esc(x.id)}">Edit</button>`]))}`;
+ $("addBtn").onclick=()=>categoryForm();
+ r.data.forEach(x=>{const b=document.querySelector(`[data-edit="${CSS.escape(x.id)}"]`);if(b)b.onclick=()=>categoryForm(x)});
+}
+function categoryForm(x={}){openForm(x.id?"Edit Category":"New Category",[{name:"code",label:"Code",value:x.code||"",required:true},{name:"name",label:"Name",value:x.name||"",required:true},{name:"description",label:"Description",value:x.description||"",type:"textarea"},{name:"is_active",label:"Active",type:"checkbox",value:x.is_active!==false}],async v=>{const payload={org_id:activeOrg.id,code:v.code.trim(),name:v.name.trim(),description:v.description||null,is_active:v.is_active,created_by:currentUser.id};const q=x.id?await sb.from("product_categories").update({code:payload.code,name:payload.name,description:payload.description,is_active:payload.is_active}).eq("id",x.id).eq("org_id",activeOrg.id):await sb.from("product_categories").insert(payload);if(q.error)throw q.error;await renderPage()})}
+async function pageUom(){
+ const r=await sb.from("units_of_measure").select("id,code,name,symbol,dimension,decimal_precision,is_active").eq("org_id",activeOrg.id).order("name");
+ if(r.error)throw r.error;
+ $("content").innerHTML=`<div class="row between"><div><h1>Units of Measure</h1><p class="muted">Organization-ভিত্তিক UOM Master</p></div><button id="addBtn">+ Add Unit</button></div>${table(["Code","Name","Symbol","Dimension","Precision","Status","Action"],r.data.map(x=>[esc(x.code),esc(x.name),esc(x.symbol),esc(x.dimension),x.decimal_precision,x.is_active?"Active":"Inactive",`<button class="small secondary" data-edit="${esc(x.id)}">Edit</button>`]))}`;
+ $("addBtn").onclick=()=>uomForm();r.data.forEach(x=>{const b=document.querySelector(`[data-edit="${CSS.escape(x.id)}"]`);if(b)b.onclick=()=>uomForm(x)});
+}
+function uomForm(x={}){openForm(x.id?"Edit Unit":"New Unit",[{name:"code",label:"Code",value:x.code||"",required:true},{name:"name",label:"Name",value:x.name||"",required:true},{name:"symbol",label:"Symbol",value:x.symbol||"",required:true},{name:"dimension",label:"Dimension",type:"select",value:x.dimension||"count",options:["count","mass","length","area","volume","time","other"]},{name:"decimal_precision",label:"Decimal precision (0–6)",type:"number",value:x.decimal_precision??2},{name:"is_active",label:"Active",type:"checkbox",value:x.is_active!==false}],async v=>{const payload={org_id:activeOrg.id,code:v.code.trim(),name:v.name.trim(),symbol:v.symbol.trim(),dimension:v.dimension,decimal_precision:Number(v.decimal_precision),is_active:v.is_active,created_by:currentUser.id};const q=x.id?await sb.from("units_of_measure").update({code:payload.code,name:payload.name,symbol:payload.symbol,dimension:payload.dimension,decimal_precision:payload.decimal_precision,is_active:payload.is_active}).eq("id",x.id).eq("org_id",activeOrg.id):await sb.from("units_of_measure").insert(payload);if(q.error)throw q.error;await renderPage()})}
+async function pageProducts(){
+ const [p,c,u]=await Promise.all([sb.from("products").select("id,sku,name,product_type,tracking_type,is_active,category_id,base_uom_id").eq("org_id",activeOrg.id).order("name"),sb.from("product_categories").select("id,name").eq("org_id",activeOrg.id).eq("is_active",true),sb.from("units_of_measure").select("id,name,symbol").eq("org_id",activeOrg.id).eq("is_active",true)]);
+ if(p.error)throw p.error;if(c.error)throw c.error;if(u.error)throw u.error;
+ const cm=new Map(c.data.map(x=>[x.id,x.name])),um=new Map(u.data.map(x=>[x.id,x.name+" ("+x.symbol+")"]));
+ $("content").innerHTML=`<div class="row between"><div><h1>Products</h1><p class="muted">Organization-ভিত্তিক Product Master</p></div><button id="addBtn">+ Add Product</button></div>${table(["SKU","Product","Type","Category","Base UOM","Tracking","Status","Action"],p.data.map(x=>[esc(x.sku),esc(x.name),esc(x.product_type),esc(cm.get(x.category_id)||"—"),esc(um.get(x.base_uom_id)||"—"),esc(x.tracking_type),x.is_active?"Active":"Inactive",`<button class="small secondary" data-edit="${esc(x.id)}">Edit</button>`]))}`;
+ $("addBtn").onclick=()=>productForm(null,c.data,u.data);p.data.forEach(x=>{const b=document.querySelector(`[data-edit="${CSS.escape(x.id)}"]`);if(b)b.onclick=()=>productForm(x,c.data,u.data)});
+}
+function productForm(x,cats,units){
+ const catOptions=cats.map(z=>({value:z.id,label:z.name})),uomOptions=units.map(z=>({value:z.id,label:z.name+" ("+z.symbol+")"}));
+ if(!catOptions.length||!uomOptions.length){message("globalMsg","Product যোগ কৰাৰ আগতে অন্ততঃ এটা Active Category আৰু এটা Active Unit of Measure সৃষ্টি কৰক।",true);return}
+ openForm(x?"Edit Product":"New Product",[
+ {name:"sku",label:"SKU",value:x?.sku||"",required:true},{name:"name",label:"Product name",value:x?.name||"",required:true},
+ {name:"description",label:"Description",type:"textarea",value:x?.description||""},
+ {name:"product_type",label:"Product type",type:"select",value:x?.product_type||"raw_material",options:["raw_material","component","semi_finished","finished_good","consumable","service"]},
+ {name:"category_id",label:"Category",type:"select",value:x?.category_id||catOptions[0].value,options:catOptions},
+ {name:"base_uom_id",label:"Base Unit",type:"select",value:x?.base_uom_id||uomOptions[0].value,options:uomOptions},
+ {name:"tracking_type",label:"Tracking type",type:"select",value:x?.tracking_type||"none",options:["none","batch","serial"]},
+ {name:"is_active",label:"Active",type:"checkbox",value:x?.is_active!==false}
+ ],async v=>{const payload={org_id:activeOrg.id,sku:v.sku.trim(),name:v.name.trim(),description:v.description||null,product_type:v.product_type,category_id:v.category_id,base_uom_id:v.base_uom_id,tracking_type:v.tracking_type,is_active:v.is_active,created_by:currentUser.id};const q=x?await sb.from("products").update({sku:payload.sku,name:payload.name,description:payload.description,product_type:payload.product_type,category_id:payload.category_id,base_uom_id:payload.base_uom_id,tracking_type:payload.tracking_type,is_active:payload.is_active}).eq("id",x.id).eq("org_id",activeOrg.id):await sb.from("products").insert(payload);if(q.error)throw q.error;await renderPage()});
+}
+async function pagePermissions(){
+ const r=await sb.from("role_permissions").select("role,module,permission,allowed").eq("org_id",activeOrg.id).order("role").order("module");
+ if(r.error)throw r.error;
+ $("content").innerHTML=`<h1>Role Permissions</h1><p class="muted">Owner-এ অনুমতি দিলে এই তালিকা পৰিচালনা কৰিব পাৰে।</p>${table(["Role","Module","Permission","Allowed"],r.data.map(x=>[esc(x.role),esc(x.module),esc(x.permission),x.allowed?"Yes":"No"]))}`;
+}
+async function pageProfile(){
+ const r=await sb.from("profiles").select("id,display_name").eq("id",currentUser.id).maybeSingle();if(r.error)throw r.error;
+ $("content").innerHTML=`<h1>My Profile</h1><p class="muted">Login: ${esc(currentUser.email)}</p><div class="field"><label>Display name</label><input id="displayName" value="${esc(r.data?.display_name||"")}"></div><button id="saveProfile">Save Profile</button>`;
+ $("saveProfile").onclick=async()=>{const q=await sb.from("profiles").upsert({id:currentUser.id,display_name:$("displayName").value.trim()||null});if(q.error){message("globalMsg",errText(q.error),true);return}message("globalMsg","Profile saved successfully.")};
+}
+function table(headers,rows){if(!rows.length)return "<p class='muted'>এতিয়াও কোনো record নাই। Add button ব্যৱহাৰ কৰি নতুন record যোগ কৰক।</p>";return `<div class="tablewrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+function openForm(title,fields,onSave){
+ $("modalTitle").textContent=title;
+ $("modalBody").innerHTML=`<form id="recordForm">${fields.map(f=>{let input="";if(f.type==="textarea")input=`<textarea name="${f.name}" rows="3">${esc(f.value||"")}</textarea>`;else if(f.type==="select"){const opts=(f.options||[]).map(o=>typeof o==="string"?{value:o,label:o}:o);input=`<select name="${f.name}">${opts.map(o=>`<option value="${esc(o.value)}" ${String(o.value)===String(f.value)?"selected":""}>${esc(o.label)}</option>`).join("")}</select>`}else if(f.type==="checkbox")input=`<input name="${f.name}" type="checkbox" style="width:auto" ${f.value?"checked":""}>`;else input=`<input name="${f.name}" type="${f.type==="number"?"number":"text"}" value="${esc(f.value||"")}" ${f.required?"required":""}>`;return `<div class="field"><label>${esc(f.label)}</label>${input}</div>`}).join("")}<div class="row"><button type="submit">Save</button><button type="button" class="secondary" id="cancelForm">Cancel</button></div><div id="formMsg" class="status hidden"></div></form>`;
+ $("modal").classList.remove("hidden");$("cancelForm").onclick=closeModal;
+ $("recordForm").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),v={};fields.forEach(f=>{const el=e.target.elements[f.name];v[f.name]=f.type==="checkbox"?el.checked:fd.get(f.name)});const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;try{await onSave(v);closeModal();message("globalMsg","Saved successfully.");}catch(err){message("formMsg",errText(err),true)}finally{btn.disabled=false}};
+}
+function closeModal(){$("modal").classList.add("hidden")}
+$("closeModal").onclick=closeModal;$("modal").onclick=e=>{if(e.target===$("modal"))closeModal()};
+sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")showAuth();});
+boot();
+</script>
+</body>
+</html>
